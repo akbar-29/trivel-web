@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GoTravel - Solusi Perjalanan Modern & Elegan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        travel: {
+                            blue: '#0284C7',
+                            green: '#10B981',
+                            orange: '#F97316',
+                            dark: '#0F172A',
+                            bg: '#F8FAFC'
+                        }
+                    },
+                    fontFamily: { sans: ['Poppins', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Poppins', sans-serif; transition: all 0.3s ease; }
+        .sidebar-transition { transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .active-menu { background-color: #0284C7; color: white; }
+    </style>
+</head>
+<body class="bg-travel-bg text-slate-800 overflow-x-hidden">
+
+    <header class="bg-white/80 backdrop-blur-md border-b border-slate-100 fixed top-0 left-0 right-0 h-16 flex items-center justify-between px-4 z-40 shadow-sm">
+        <div class="flex items-center gap-4">
+            <button id="btn-toggle-sidebar" class="p-2 rounded-xl hover:bg-slate-50 text-xl text-travel-blue transition"><i class="fas fa-bars"></i></button>
+            <div class="flex items-center gap-2">
+                <div class="w-9 h-9 bg-gradient-to-tr from-travel-blue to-blue-500 rounded-xl flex items-center justify-center text-white text-base shadow-md shadow-blue-500/20"><i class="fas fa-compass"></i></div>
+                <span class="font-bold text-lg text-travel-dark tracking-tight">Go<span class="text-travel-orange">Travel</span></span>
+            </div>
+        </div>
+        
+        <div class="relative w-40 sm:w-72 md:w-[450px]">
+            <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400"><i class="fas fa-search text-xs"></i></span>
+            <input type="text" id="global-search" oninput="handleGlobalSearch(this.value)" class="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-travel-blue/30 focus:border-travel-blue text-xs transition" placeholder="Cari destinasi, negara, kota, atau paket wisata...">
+            <div id="search-results" class="absolute left-0 right-0 mt-2 bg-white border border-slate-200 rounded-xl shadow-xl max-h-64 overflow-y-auto hidden z-50 text-xs"></div>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <button id="btn-admin-gate" onclick="toggleAdminView()" class="bg-slate-100 text-travel-blue text-xs font-semibold px-3 py-2 rounded-xl hover:bg-travel-blue hover:text-white transition"><i class="fas fa-user-shield mr-1"></i> Mode Admin</button>
+        </div>
+    </header>
+
+    <aside id="sidebar" class="sidebar-transition fixed top-16 left-0 bottom-0 w-64 bg-white border-r border-slate-100 z-30 flex flex-col justify-between shadow-sm">
+        <div class="py-4 px-3 overflow-y-auto flex-1">
+            <ul class="space-y-1 font-medium text-xs text-slate-600" id="sidebar-menu">
+                <li><a href="#" onclick="switchView('home')" id="menu-home" class="flex items-center p-3 rounded-xl hover:bg-slate-50 transition"><i class="fas fa-th-large w-5 text-center text-sm text-travel-blue"></i><span class="ml-3">Dashboard Home</span></a></li>
+                <li><a href="#" onclick="switchView('destinasi')" id="menu-destinasi" class="flex items-center p-3 rounded-xl hover:bg-slate-50 transition"><i class="fas fa-map-marked-alt w-5 text-center text-sm text-travel-blue"></i><span class="ml-3">Destinasi Wisata</span></a></li>
+                <li><a href="#" onclick="switchView('paket')" id="menu-paket" class="flex items-center p-3 rounded-xl hover:bg-slate-50 transition"><i class="fas fa-cubes w-5 text-center text-sm text-travel-blue"></i><span class="ml-3">Paket Wisata</span></a></li>
+                <li><a href="#" onclick="switchView('booking')" id="menu-booking" class="flex items-center p-3 rounded-xl bg-orange-50 text-travel-orange font-bold hover:bg-orange-100 transition"><i class="fas fa-ticket-alt w-5 text-center text-sm"></i><span class="ml-3">Pesan Sekarang (Booking)</span></a></li>
+                <li><a href="#" onclick="switchView('riwayat')" id="menu-riwayat" class="flex items-center p-3 rounded-xl hover:bg-slate-50 transition"><i class="fas fa-history w-5 text-center text-sm text-travel-blue"></i><span class="ml-3">Riwayat Pemesanan</span></a></li>
+                <li><a href="#" onclick="switchView('galeri')" id="menu-galeri" class="flex items-center p-3 rounded-xl hover:bg-slate-50 transition"><i class="fas fa-images w-5 text-center text-sm text-travel-blue"></i><span class="ml-3">Galeri Wisata</span></a></li>
+                <li><a href="#" onclick="switchView('blog')" id="menu-blog" class="flex items-center p-3 rounded-xl hover:bg-slate-50 transition"><i class="fas fa-blog w-5 text-center text-sm text-travel-blue"></i><span class="ml-3">Blog & Artikel</span></a></li>
+                <li><a href="#" onclick="switchView('kontak')" id="menu-kontak" class="flex items-center p-3 rounded-xl hover:bg-slate-50 transition"><i class="fas fa-phone-alt w-5 text-center text-sm text-travel-blue"></i><span class="ml-3">Hubungi Kontak</span></a></li>
+                
+                <li class="pt-4 border-t border-slate-100 admin-control hidden"><span class="px-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider">CMS System Backoffice</span></li>
+                <li class="admin-control hidden"><a href="#" onclick="switchView('admin-dashboard')" id="menu-admin-dashboard" class="flex items-center p-3 rounded-xl text-brand-green bg-emerald-50 font-bold hover:bg-emerald-100 transition"><i class="fas fa-chart-line w-5 text-center text-sm text-travel-green"></i><span class="ml-3">Admin Panel CMS</span></a></li>
+            </ul>
+        </div>
+        <div class="p-4 border-t border-slate-100 text-xs flex gap-2">
+            <button onclick="alert('Fitur Login/Auth Terintegrasi!')" class="w-full py-2 bg-slate-100 text-slate-600 font-semibold rounded-xl hover:bg-slate-200 transition"><i class="fas fa-sign-in-alt mr-1"></i> Login</button>
+        </div>
+    </aside>
+
+    <main id="main-content" class="sidebar-transition pt-20 pl-64 p-4 md:p-6 min-h-screen">
+        
+        <section id="view-home" class="view-section space-y-10">
+            <div class="relative bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 rounded-3xl p-6 md:p-12 text-white overflow-hidden shadow-xl min-h-[360px] flex flex-col justify-center">
+                <div class="absolute inset-0 opacity-20 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:24px_24px]"></div>
+                <div class="relative z-10 space-y-4 max-w-2xl">
+                    <span class="bg-travel-orange text-white font-bold text-[10px] px-3 py-1 rounded-full uppercase tracking-widest">Premium Travel Agent 2026</span>
+                    <h1 class="text-3xl md:text-5xl font-bold leading-tight tracking-tight">Jelajahi Keindahan Dunia Bersama <span class="text-travel-blue">GoTravel</span></h1>
+                    <p class="text-xs md:text-sm text-slate-300 leading-relaxed">Menyediakan paket liburan eksklusif domestik maupun mancanegara dengan pelayanan premium, akomodasi bintang lima, dan harga paling kompetitif.</p>
+                    <div class="pt-2 flex gap-3 text-xs">
+                        <button onclick="switchView('booking')" class="bg-travel-orange text-white font-bold px-6 py-3 rounded-xl shadow-lg shadow-orange-500/20 hover:opacity-90 transition transform hover:-translate-y-0.5">Pesan Sekarang</button>
+                        <button onclick="switchView('destinasi')" class="bg-white/10 text-white font-semibold px-6 py-3 rounded-xl hover:bg-white/20 transition backdrop-blur-md">Jelajahi Destinasi</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 text-center space-y-1">
+                    <div class="w-10 h-10 bg-blue-50 text-travel-blue rounded-xl flex items-center justify-center text-sm mx-auto shadow-inner"><i class="fas fa-globe-asia"></i></div>
+                    <p class="text-xl font-bold text-slate-800 pt-2" id="stat-dest">150+</p>
+                    <p class="text-[11px] font-medium text-slate-400">Total Destinasi</p>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 text-center space-y-1">
+                    <div class="w-10 h-10 bg-emerald-50 text-travel-green rounded-xl flex items-center justify-center text-sm mx-auto shadow-inner"><i class="fas fa-box-open"></i></div>
+                    <p class="text-xl font-bold text-slate-800 pt-2" id="stat-paket">45</p>
+                    <p class="text-[11px] font-medium text-slate-400">Total Paket Wisata</p>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 text-center space-y-1">
+                    <div class="w-10 h-10 bg-orange-50 text-travel-orange rounded-xl flex items-center justify-center text-sm mx-auto shadow-inner"><i class="fas fa-users"></i></div>
+                    <p class="text-xl font-bold text-slate-800 pt-2" id="stat-cust">12,800+</p>
+                    <p class="text-[11px] font-medium text-slate-400">Jumlah Pelanggan Puas</p>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 text-center space-y-1">
+                    <div class="w-10 h-10 bg-purple-50 text-purple-600 rounded-xl flex items-center justify-center text-sm mx-auto shadow-inner"><i class="fas fa-flag"></i></div>
+                    <p class="text-xl font-bold text-slate-800 pt-2" id="stat-country">32</p>
+                    <p class="text-[11px] font-medium text-slate-400">Negara Tersedia</p>
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                <h2 class="text-base font-bold text-travel-dark flex items-center gap-2"><i class="fas fa-quote-left text-travel-blue"></i> Apa Kata Mereka?</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="testi-container"></div>
+            </div>
+        </section>
+
+        <section id="view-destinasi" class="view-section space-y-6 hidden">
+            <div class="flex justify-between items-center flex-wrap gap-2">
+                <div>
+                    <h1 class="text-xl font-bold text-travel-dark">Katalog Destinasi Wisata Pilihan</h1>
+                    <p class="text-[11px] text-slate-400">Temukan tempat-tempat magis terbaik di seluruh belahan dunia</p>
+                </div>
+                <div class="flex gap-2 text-xs">
+                    <button onclick="filterDestinasiByRating(4.8)" class="px-3 py-1.5 bg-white border rounded-xl hover:bg-slate-50 font-medium">Rating 4.8+</button>
+                    <button onclick="renderStateController()" class="px-3 py-1.5 bg-travel-blue text-white rounded-xl font-medium">Reset Filter</button>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6" id="destinasi-grid-container"></div>
+        </section>
+
+        <section id="view-paket" class="view-section space-y-6 hidden">
+            <div>
+                <h1 class="text-xl font-bold text-travel-dark">Kategori Paket Liburan Eksklusif</h1>
+                <p class="text-[11px] text-slate-400">Paket perjalanan terencana dengan fasilitas lengkap tanpa repot</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="paket-grid-container"></div>
+        </section>
+
+        <section id="view-booking" class="view-section space-y-6 hidden text-xs">
+            <h1 class="text-xl font-bold text-travel-dark">Formulir Reservasi Tiket & Paket Wisata</h1>
+            <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm max-w-3xl space-y-4">
+                <form id="form-booking-order" onsubmit="handleBookingSubmit(event)" class="space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div><label class="block text-slate-400 mb-1">Nama Lengkap Pemesan</label><input type="text" id="book-nama" required class="w-full bg-slate-50 border p-2.5 rounded-xl outline-none focus:ring-1 focus:ring-travel-blue"></div>
+                        <div><label class="block text-slate-400 mb-1">Nomor Telepon / WhatsApp</label><input type="tel" id="book-telp" required class="w-full bg-slate-50 border p-2.5 rounded-xl outline-none focus:ring-1 focus:ring-travel-blue"></div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div><label class="block text-slate-400 mb-1">Alamat Email Aktif</label><input type="email" id="book-email" required class="w-full bg-slate-50 border p-2.5 rounded-xl outline-none focus:ring-1 focus:ring-travel-blue"></div>
+                        <div><label class="block text-slate-400 mb-1">Pilih Paket Destinasi Wisata</label><select id="book-paket" class="w-full bg-slate-50 border p-2.5 rounded-xl outline-none" id="book-select-paket"></select></div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div><label class="block text-slate-400 mb-1">Jumlah Peserta (Pax)</label><input type="number" min="1" id="book-peserta" value="1" required class="w-full bg-slate-50 border p-2.5 rounded-xl outline-none"></div>
+                        <div><label class="block text-slate-400 mb-1">Tanggal Keberangkatan</label><input type="date" id="book-tgl" required class="w-full bg-slate-50 border p-2.5 rounded-xl outline-none"></div>
+                        <div><label class="block text-slate-400 mb-1">Metode Pembayaran</label><select id="book-payment" class="w-full bg-slate-50 border p-2.5 rounded-xl outline-none"><option value="Bank Transfer">Bank Transfer (Virtual Account)</option><option value="E-Wallet">E-Wallet (OVO/Dana/Gopay)</option><option value="Credit Card">Kartu Kredit Premium</option></select></div>
+                    </div>
+                    <button type="submit" class="w-full bg-travel-blue text-white font-bold py-3 rounded-xl shadow-lg shadow-blue-500/10 hover:bg-opacity-90 transition">Konfirmasi & Proses Pemesanan</button>
+                </form>
+            </div>
+        </section>
+
+        <section id="view-riwayat" class="view-section space-y-6 hidden text-xs">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h1 class="text-xl font-bold text-travel-dark">Riwayat Transaksi & Booking</h1>
+                    <p class="text-[11px] text-slate-400">Pantau status pembayaran dan e-ticket perjalanan Anda</p>
+                </div>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-sm">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b text-slate-400 font-bold text-[10px] uppercase tracking-wider">
+                                <th class="p-4">Kode Booking</th>
+                                <th class="p-4">Nama Pelanggan</th>
+                                <th class="p-4">Paket Wisata</th>
+                                <th class="p-4">Tanggal Pergi</th>
+                                <th class="p-4">Peserta</th>
+                                <th class="p-4">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-riwayat-body" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-galeri" class="view-section space-y-6 hidden">
+            <h1 class="text-xl font-bold text-travel-dark">Galeri Visual Dokumentasi Perjalanan</h1>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="galeri-grid-container"></div>
+        </section>
+
+        <section id="view-blog" class="view-section space-y-6 hidden">
+            <h1 class="text-xl font-bold text-travel-dark">Travel Blog, Berita & Tips Perjalanan</h1>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="blog-grid-container"></div>
+        </section>
+
+        <section id="view-kontak" class="view-section space-y-6 hidden text-xs">
+            <h1 class="text-xl font-bold text-travel-dark">Pusat Informasi & Hubungi Kontak Kantor</h1>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-white p-5 rounded-2xl border border-slate-100 space-y-4 shadow-sm">
+                    <h3 class="font-bold text-slate-800 text-sm"><i class="fas fa-paper-plane mr-2 text-travel-orange"></i>Kirim Pesan Langsung</h3>
+                    <form onsubmit="alert('Pesan/Pertanyaan Anda berhasil dikirim ke Customer Service!'); this.reset(); return false;" class="space-y-3">
+                        <div><label class="block text-slate-400 mb-1">Nama Lengkap</label><input type="text" required class="w-full bg-slate-50 border p-2.5 rounded-xl"></div>
+                        <div><label class="block text-slate-400 mb-1">Email Anda</label><input type="email" required class="w-full bg-slate-50 border p-2.5 rounded-xl"></div>
+                        <div><label class="block text-slate-400 mb-1">Pesan / Detail Pertanyaan</label><textarea required rows="4" class="w-full bg-slate-50 border p-2.5 rounded-xl"></textarea></div>
+                        <button class="bg-travel-blue text-white font-bold py-2.5 px-5 rounded-xl">Kirim Feedback</button>
+                    </form>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-100 space-y-3 shadow-sm">
+                    <h3 class="font-bold text-slate-800 text-sm">Head Office GoTravel</h3>
+                    <p class="text-slate-600 leading-relaxed"><i class="fas fa-map-marker-alt text-travel-blue mr-2"></i>Gedung Solusi Digital Lantai 12, Kavling 45-46, Jakarta Selatan, Indonesia</p>
+                    <p class="text-slate-600"><i class="fas fa-phone-alt text-travel-green mr-2"></i>(021) 5098-3490 | cs@gotravel.co.id</p>
+                    <div class="w-full h-48 bg-slate-100 rounded-2xl flex items-center justify-center text-slate-400 border border-dashed border-slate-200">[ Embed Integrasi Google Maps API ]</div>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-admin-dashboard" class="view-section space-y-6 hidden text-xs">
+            <div class="bg-white p-4 rounded-2xl border border-slate-100 flex justify-between items-center flex-wrap gap-2">
+                <div>
+                    <h1 class="text-base font-bold text-travel-green">CMS Admin Backoffice Panel Control</h1>
+                    <p class="text-[10px] text-slate-400">Kelola operational bisnis, log booking, dan inventory produk travel</p>
+                </div>
+                <button onclick="openAdminCreateModal()" class="bg-travel-green text-white font-semibold px-3 py-2 rounded-xl"><i class="fas fa-plus mr-1"></i> Tambah Destinasi Baru</button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-white p-4 rounded-2xl border border-slate-100 md:col-span-2 shadow-sm">
+                    <h4 class="font-bold text-slate-700 mb-2">Grafik Pertumbuhan Penjualan Tiket (2026)</h4>
+                    <div class="h-44 relative w-full"><canvas id="adminSalesChart"></canvas></div>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm space-y-3">
+                    <h4 class="font-bold text-slate-700">Quick Inventory Stats</h4>
+                    <div class="p-3 bg-slate-50 rounded-xl flex justify-between items-center"><span>Destinasi Aktif</span><strong id="cms-count-dest" class="text-travel-blue">0</strong></div>
+                    <div class="p-3 bg-slate-50 rounded-xl flex justify-between items-center"><span>Log Transaksi</span><strong id="cms-count-book" class="text-travel-orange">0</strong></div>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-sm">
+                <div class="p-4 border-b font-bold text-slate-700">Manajemen Katalog Destinasi Publik</div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b text-slate-400 font-bold text-[10px] uppercase">
+                                <th class="p-4">Nama Wisata</th>
+                                <th class="p-4">Lokasi / Negara</th>
+                                <th class="p-4">Harga Tiket Base</th>
+                                <th class="p-4">Rating</th>
+                                <th class="p-4 text-center">Aksi Operasi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-admin-dest-body" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="sidebar-transition pl-64 border-t border-slate-100 bg-white py-6 px-6 text-[11px] text-slate-400">
+        <div class="flex flex-col sm:flex-row justify-between items-center gap-4 max-w-6xl mx-auto">
+            <div class="text-center sm:text-left space-y-1">
+                <p class="font-bold text-travel-dark text-xs">PT. GoTravel Multi Buana Tbk.</p>
+                <p>Lisensi Agen Wisata Global Nomor Kontrak Reksa 409-A-2026. Seluruh Hak Cipta Dilindungi Undang-Undang.</p>
+            </div>
+            <div class="flex gap-4 text-sm text-slate-400">
+                <a href="#" class="hover:text-travel-blue"><i class="fab fa-facebook"></i></a>
+                <a href="#" class="hover:text-travel-orange"><i class="fab fa-instagram"></i></a>
+                <a href="#" class="hover:text-travel-blue"><i class="fab fa-linkedin"></i></a>
+                <a href="#" class="hover:text-red-500"><i class="fab fa-youtube"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <div id="admin-modal" class="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4 hidden text-xs">
+        <div class="bg-white rounded-2xl max-w-sm w-full overflow-hidden shadow-2xl">
+            <div class="p-4 bg-travel-green text-white font-bold flex justify-between items-center">
+                <h3>Tambah Katalog Destinasi Wisata</h3>
+                <button onclick="closeAdminModal()"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="form-admin-dest" onsubmit="handleAdminDestSubmit(event)" class="p-4 space-y-3">
+                <div><label class="block text-slate-400 mb-1">Nama Wisata</label><input type="text" id="adm-name" required class="w-full bg-slate-50 border p-2 rounded-xl outline-none"></div>
+                <div><label class="block text-slate-400 mb-1">Lokasi / Negara</label><input type="text" id="adm-loc" required class="w-full bg-slate-50 border p-2 rounded-xl outline-none"></div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div><label class="block text-slate-400 mb-1">Harga Base (Rp)</label><input type="number" id="adm-price" required class="w-full bg-slate-50 border p-2 rounded-xl outline-none"></div>
+                    <div><label class="block text-slate-400 mb-1">Rating Awal</label><input type="number" step="0.1" max="5" id="adm-rating" required class="w-full bg-slate-50 border p-2 rounded-xl outline-none"></div>
+                </div>
+                <div><label class="block text-slate-400 mb-1">Deskripsi Singkat</label><textarea id="adm-desc" required rows="3" class="w-full bg-slate-50 border p-2 rounded-xl outline-none"></textarea></div>
+                <button type="submit" class="w-full bg-travel-green text-white font-bold py-2.5 rounded-xl shadow-md">Simpan ke Katalog</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // BACKEND-READY STABLE CORE STATE (JSON STRUCTURE)
+        let travelState = {
+            destinasi: [
+                { id: "D01", name: "Raja Ampat Paradise", loc: "Papua Barat, Indonesia", price: 8500000, rating: 4.9, desc: "Gugusan pulau karang menakjubkan dengan keanekaragaman hayati bawah laut tertinggi di dunia.", icon: "fa-water" },
+                { id: "D02", name: "Kyoto Autumn Cultural Tour", loc: "Kyoto, Jepang", price: 14200000, rating: 4.8, desc: "Nikmati keindahan kuil tradisional bersejarah berbalut warna merah keemasan daun Momiji.", icon: "fa-torii-gate" },
+                { id: "D03", name: "Santorini Luxury Caldera", loc: "Cyclades, Yunani", price: 23500000, rating: 4.7, desc: "Pemandangan kubah biru ikonik berpadu dengan lanskap laut Aegea yang romantis nan eksotis.", icon: "fa-hotel" }
+            ],
+            paket: [
+                { category: "Honeymoon Trip", name: "Romantic Escape Bali & Nusa Penida", duration: "5 Hari 4 Malam", price: 6800000, facility: "Private Pool Villa, Dinner Cruise, Tiket Pesawat PP, Fotografer" },
+                { category: "Family / Open Trip", name: "Jelajah Wisata Kebudayaan Yogyakarta", duration: "3 Hari 2 Malam", price: 1950000, facility: "Hotel Bintang 3, Transportasi AC Bus, Tiket Masuk Candi, Makan" }
+            ],
+            testimoni: [
+                { name: "Siti Rahmawati", review: "Pelayanan GoTravel juara banget! Tour guide ramah, hotel bersih, rundown rapi tanpa buru-buru. Raja Ampat beneran berkesan.", rating: 5 },
+                { name: "Kevin Sanjaya", review: "Booking tour Jepang lewat sini gampang banget, dibantu urus Visa sampai kelar. Rekomended buat corporate trip.", rating: 4 }
+            ],
+            blog: [
+                { category: "Tips Wisata", title: "5 Persiapan Penting Liburan Musim Dingin ke Luar Negeri", date: "2026-06-14" },
+                { category: "Rekomendasi", title: "Hidden Gems Tersembunyi di Lombok yang Wajib Dikunjungi", date: "2026-06-10" }
+            ],
+            booking: [
+                { code: "BK-9021", custName: "Rian Hidayat", item: "Raja Ampat Paradise", date: "2026-07-12", pax: 2, total: 17000000, status: "Berhasil" },
+                { code: "BK-4412", custName: "Amanda Putri", item: "Kyoto Autumn Cultural Tour", date: "2026-08-05", pax: 1, total: 14200000, status: "Menunggu Pembayaran" }
+            ],
+            galeri: [
+                { title: "Lanskap Pantai Kuta Beach", icon: "fa-umbrella-beach" },
+                { title: "Pegunungan Alpen Swiss", icon: "fa-mountain" },
+                { title: "Gurun Pasir Dubai Safari", icon: "fa-sun" },
+                { title: "Kuil Kuno Angkor Wat", icon: "fa-archway" }
+            ]
+        };
+
+        let currentView = 'home';
+        let isAdminActive = false;
+        let chartInstance = null;
+
+        document.addEventListener("DOMContentLoaded", () => {
+            setupSidebarEngine();
+            switchView('home');
+        });
+
+        // REUSABLE SPA VIEW INTERACTION HANDLER
+        function switchView(viewName) {
+            currentView = viewName;
+            document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+            document.getElementById(`view-${viewName}`).classList.remove('hidden');
+
+            document.querySelectorAll('#sidebar-menu a').forEach(m => m.classList.remove('active-menu'));
+            const activeLink = document.getElementById(`menu-${viewName}`);
+            if(activeLink) activeLink.classList.add('active-menu');
+
+            renderStateController();
+        }
+
+        // CONDITIONAL RENDERING COMPONENT FROM TRADING CENTRAL STATE
+        function renderStateController() {
+            // Render Stats Dashboard Counter Widget
+            document.getElementById('stat-dest').innerText = travelState.destinasi.length + " Di-update";
+            document.getElementById('stat-paket').innerText = travelState.paket.length + " Paket";
+            document.getElementById('stat-cust').innerText = "12,850+ User";
+
+            // Render Testimoni Home Widget View
+            if(currentView === 'home') {
+                document.getElementById('testi-container').innerHTML = travelState.testimoni.map(t => `
+                    <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm space-y-2">
+                        <div class="flex text-amber-400 gap-0.5 text-[10px]">${'<i class="fas fa-star"></i>'.repeat(t.rating)}</div>
+                        <p class="text-slate-600 italic text-[11px] leading-relaxed">"${t.review}"</p>
+                        <p class="font-bold text-slate-800 text-[10px] text-right">— ${t.name}</p>
+                    </div>
+                `).join('');
+            }
+
+            // Render Katalog Destinasi Cards Layout
+            if(currentView === 'destinasi') {
+                const destContainer = document.getElementById('destinasi-grid-container');
+                destContainer.innerHTML = travelState.destinasi.map(d => `
+                    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden flex flex-col justify-between hover:shadow-md transition">
+                        <div class="h-32 bg-slate-50 flex items-center justify-center text-slate-300 text-3xl border-b"><i class="fas ${d.icon || 'fa-map-marked-alt'} text-travel-blue/40"></i></div>
+                        <div class="p-4 space-y-2 flex-1">
+                            <div class="flex justify-between items-center text-[10px]"><span class="text-slate-400"><i class="fas fa-map-marker-alt text-red-400 mr-1"></i>${d.loc}</span><span class="text-amber-500 font-bold"><i class="fas fa-star mr-0.5"></i>${d.rating}</span></div>
+                            <h3 class="font-bold text-slate-800 text-xs md:text-sm leading-snug">${d.name}</h3>
+                            <p class="text-slate-500 text-[11px] leading-relaxed line-clamp-2">${d.desc}</p>
+                            <p class="text-xs font-bold text-travel-orange pt-1">Rp ${d.price.toLocaleString('id-ID')} <span class="text-[9px] font-normal text-slate-400">/ pax</span></p>
+                        </div>
+                        <div class="px-4 pb-4 pt-1 flex gap-2">
+                            <button onclick="triggerDirectBooking('${d.name}')" class="w-full bg-travel-blue text-white font-semibold py-2 rounded-xl text-[10px] text-center">Pesan Sekarang</button>
+                            <button onclick="alert('Ditambahkan ke item wishlist favorit!')" class="p-2 bg-slate-50 hover:bg-red-50 text-slate-400 hover:text-red-500 rounded-xl transition"><i class="fas fa-heart"></i></button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // Render Paket Trip Category Group
+            if(currentView === 'paket') {
+                document.getElementById('paket-grid-container').innerHTML = travelState.paket.map(p => `
+                    <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm space-y-3">
+                        <div class="flex justify-between items-center"><span class="bg-orange-50 text-travel-orange font-bold px-2 py-0.5 rounded-full text-[9px] uppercase tracking-wider">${p.category}</span><span class="text-[11px] text-slate-400 font-medium"><i class="far fa-clock mr-1"></i>${p.duration}</span></div>
+                        <h3 class="font-bold text-slate-800 text-xs md:text-sm">${p.name}</h3>
+                        <div class="p-2.5 bg-slate-50 rounded-xl text-[10px] text-slate-500 leading-relaxed"><strong>Fasilitas Termasuk:</strong> ${p.facility}</div>
+                        <div class="flex justify-between items-center pt-1"><span class="font-bold text-travel-green text-xs">Rp ${p.price.toLocaleString('id-ID')}</span><button onclick="triggerDirectBooking('${p.name}')" class="px-3 py-1.5 bg-travel-blue text-white font-semibold rounded-xl text-[10px]">Booking Slot</button></div>
+                    </div>
+                `).join('');
+            }
+
+            // Render Booking Dropdown Options Configuration
+            if(currentView === 'booking') {
+                document.getElementById('book-paket').innerHTML = travelState.destinasi.map(d => `<option value="${d.name}">${d.name} — Rp ${d.price.toLocaleString('id-ID')}</option>`).join('');
+            }
+
+            // Render Riwayat Order Transaction Records Logs
+            if(currentView === 'riwayat') {
+                renderTransactionTableLogs();
+            }
+
+            // Render Galeri Components Grid Visuals
+            if(currentView === 'galeri') {
+                document.getElementById('galeri-grid-container').innerHTML = travelState.galeri.map(g => `
+                    <div class="bg-white border rounded-2xl p-4 text-center space-y-2 cursor-pointer shadow-sm hover:border-travel-blue transition">
+                        <div class="h-24 bg-slate-50 rounded-xl flex items-center justify-center text-slate-300 text-2xl"><i class="fas ${g.icon}"></i></div>
+                        <p class="font-bold text-slate-700 text-[10px] truncate">${g.title}</p>
+                    </div>
+                `).join('');
+            }
+
+            // Render Blog & Articles Content
+            if(currentView === 'blog') {
+                document.getElementById('blog-grid-container').innerHTML = travelState.blog.map(b => `
+                    <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm space-y-2 flex flex-col justify-between">
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-[9px] font-semibold text-slate-400"><span>${b.category}</span><span>${b.date}</span></div>
+                            <h4 class="font-bold text-slate-800 text-xs hover:text-travel-blue cursor-pointer leading-snug">${b.title}</h4>
+                            <p class="text-slate-500 text-[11px] leading-relaxed line-clamp-3">Temukan panduan komprehensif, trik alokasi budget, serta rahasia itineraries perjalanan lokal tanpa tersesat.</p>
+                        </div>
+                        <button onclick="alert('Membuka artikel detail lengkap!')" class="text-left font-bold text-travel-orange text-[10px] mt-2 block hover:underline">Baca Selengkapnya <i class="fas fa-chevron-right text-[8px] ml-0.5"></i></button>
+                    </div>
+                `).join('');
+            }
+
+            // Render Admin Panel Dashboard Module & Charts Canvas
+            if(currentView === 'admin-dashboard') {
+                document.getElementById('cms-count-dest').innerText = travelState.destinasi.length;
+                document.getElementById('cms-count-book').innerText = travelState.booking.length;
+                
+                document.getElementById('table-admin-dest-body').innerHTML = travelState.destinasi.map(d => `
+                    <tr class="hover:bg-slate-50 text-[11px] text-slate-600">
+                        <td class="p-4 font-bold text-slate-800">${d.name}</td>
+                        <td class="p-4">${d.loc}</td>
+                        <td class="p-4 font-semibold text-travel-green">Rp ${d.price.toLocaleString('id-ID')}</td>
+                        <td class="p-4 text-amber-500 font-bold"><i class="fas fa-star mr-1"></i>${d.rating}</td>
+                        <td class="p-4 text-center">
+                            <button onclick="deleteCmsDestinasi('${d.id}')" class="text-red-500 p-1 hover:bg-red-50 font-medium rounded"><i class="fas fa-trash-alt"></i></button>
+                        </td>
+                    </tr>
+                `).join('');
+
+                setTimeout(() => { initAdminChartMetrics(); }, 50);
+            }
+        }
+
+        // SUBMODULE: RIWAYAT TRANSACTION LOGGER LOGS
+        function renderTransactionTableLogs() {
+            document.getElementById('table-riwayat-body').innerHTML = travelState.booking.map(b => `
+                <tr class="hover:bg-slate-50 text-[11px] text-slate-600">
+                    <td class="p-4 font-mono font-bold text-slate-800">${b.code}</td>
+                    <td class="p-4 font-medium">${b.custName}</td>
+                    <td class="p-4 font-bold text-travel-blue">${b.item}</td>
+                    <td class="p-4">${b.date}</td>
+                    <td class="p-4">${b.pax} Pax</td>
+                    <td class="p-4">
+                        <span class="px-2 py-0.5 rounded-full text-[9px] font-bold ${b.status === 'Berhasil' ? 'bg-emerald-50 text-travel-green' : 'bg-orange-50 text-travel-orange'}">${b.status}</span>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function triggerDirectBooking(itemName) {
+            switchView('booking');
+            setTimeout(() => {
+                document.getElementById('book-paket').value = itemName;
+            }, 50);
+        }
+
+        function handleBookingSubmit(e) {
+            e.preventDefault();
+            const targetItem = document.getElementById('book-paket').value;
+            const targetPrice = travelState.destinasi.find(d => d.name === targetItem)?.price || 3500000;
+            const paxCount = parseInt(document.getElementById('book-peserta').value);
+
+            const payload = {
+                code: 'BK-' + Math.floor(1000 + Math.random() * 9000),
+                custName: document.getElementById('book-nama').value,
+                item: targetItem,
+                date: document.getElementById('book-tgl').value,
+                pax: paxCount,
+                total: targetPrice * paxCount,
+                status: "Diproses"
+            };
+
+            travelState.booking.unshift(payload);
+            alert("Reservasi Kamar/Tour Berhasil! Silakan pantau tab 'Riwayat Pemesanan' Anda.");
+            document.getElementById('form-booking-order').reset();
+            switchView('riwayat');
+        }
+
+        // MODULE: GLOBAL REALTIME SEARCH SUGGESTIONS
+        function handleGlobalSearch(val) {
+            const resultsBox = document.getElementById('search-results');
+            if(!val.trim()) { resultsBox.classList.add('hidden'); return; }
+
+            let resultsHtml = '';
+            let filteredDest = travelState.destinasi.filter(d => d.name.toLowerCase().includes(val.toLowerCase()) || d.loc.toLowerCase().includes(val.toLowerCase()));
+            
+            filteredDest.forEach(d => {
+                resultsHtml += `<div onclick="triggerDirectBooking('${d.name}'); clearGlobalSearch();" class="p-3 border-b border-slate-100 hover:bg-slate-50 cursor-pointer">
+                    <span class="text-[9px] bg-blue-50 text-travel-blue px-1.5 py-0.5 rounded font-bold mr-2">DESTINASI</span><strong>${d.name}</strong> <span class="text-slate-400">(${d.loc})</span>
+                </div>`;
+            });
+
+            if(!resultsHtml) {
+                resultsBox.innerHTML = `<div class="p-3 text-slate-400 text-center">Destinasi wisata tidak ditemukan</div>`;
+            } else {
+                resultsBox.innerHTML = resultsHtml;
+            }
+            resultsBox.classList.remove('hidden');
+        }
+
+        function clearGlobalSearch() {
+            document.getElementById('global-search').value = '';
+            document.getElementById('search-results').classList.add('hidden');
+        }
+
+        function filterDestinasiByRating(minRating) {
+            const destContainer = document.getElementById('destinasi-grid-container');
+            let filtered = travelState.destinasi.filter(d => d.rating >= minRating);
+            destContainer.innerHTML = filtered.map(d => `
+                <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden p-4 space-y-2">
+                    <h3 class="font-bold text-slate-800 text-sm">${d.name}</h3>
+                    <p class="text-amber-500 font-bold text-[10px]"><i class="fas fa-star mr-1"></i>${d.rating} (Premium Wisata)</p>
+                </div>
+            `).join('');
+        }
+
+        // CMS MODULE & ANALYTICS GRAPHS CONFIGURATION
+        function toggleAdminView() {
+            isAdminActive = !isAdminActive;
+            const elements = document.querySelectorAll('.admin-control');
+            if(isAdminActive) {
+                elements.forEach(el => el.classList.remove('hidden'));
+                document.getElementById('btn-admin-gate').className = "bg-travel-green text-white text-xs font-semibold px-3 py-2 rounded-xl transition";
+                switchView('admin-dashboard');
+            } else {
+                elements.forEach(el => el.classList.add('hidden'));
+                document.getElementById('btn-admin-gate').className = "bg-slate-100 text-travel-blue text-xs font-semibold px-3 py-2 rounded-xl hover:bg-travel-blue hover:text-white transition";
+                switchView('home');
+            }
+        }
+
+        function openAdminCreateModal() { document.getElementById('admin-modal').classList.remove('hidden'); }
+        function closeAdminModal() { document.getElementById('admin-modal').classList.add('hidden'); }
+
+        function handleAdminDestSubmit(e) {
+            e.preventDefault();
+            const entry = {
+                id: 'D' + Date.now().toString().slice(-2),
+                name: document.getElementById('adm-name').value,
+                loc: document.getElementById('adm-loc').value,
+                price: parseInt(document.getElementById('adm-price').value),
+                rating: parseFloat(document.getElementById('adm-rating').value),
+                desc: document.getElementById('adm-desc').value,
+                icon: "fa-umbrella-beach"
+            };
+            travelState.destinasi.unshift(entry);
+            closeAdminModal();
+            document.getElementById('form-admin-dest').reset();
+            renderStateController();
+        }
+
+        function deleteCmsDestinasi(id) {
+            if(confirm("Hapus destinasi ini dari katalog inventori publik?")) {
+                travelState.destinasi = travelState.destinasi.filter(d => d.id !== id);
+                renderStateController();
+            }
+        }
+
+        function initAdminChartMetrics() {
+            const ctx = document.getElementById('adminSalesChart');
+            if(!ctx) return;
+            if(chartInstance) chartInstance.destroy();
+
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun'],
+                    datasets: [{
+                        label: 'Total Penjualan Paket (Juta Rp)',
+                        data: [45, 68, 52, 95, 110, 145],
+                        borderColor: '#0284C7',
+                        backgroundColor: 'rgba(2, 132, 199, 0.05)',
+                        borderWidth: 2,
+                        tension: 0.3,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { grid: { display: false } }, x: { grid: { display: false } } }
+                }
+            });
+        }
+
+        // SIDEBAR ACTIONS CONTROL MECHANISM
+        function setupSidebarEngine() {
+            const btn = document.getElementById('btn-toggle-sidebar');
+            const sidebar = document.getElementById('sidebar');
+            const main = document.getElementById('main-content');
+            const footer = document.querySelector('footer');
+            let collapsed = false;
+
+            btn.addEventListener('click', () => {
+                collapsed = !collapsed;
+                if(collapsed) {
+                    sidebar.classList.add('-translate-x-64');
+                    [main, footer].forEach(el => { el.classList.remove('pl-64'); el.classList.add('pl-0'); });
+                } else {
+                    sidebar.classList.remove('-translate-x-64');
+                    [main, footer].forEach(el => { el.classList.remove('pl-0'); el.classList.add('pl-64'); });
+                }
+            });
+            if(window.innerWidth < 768) btn.click();
+        }
+    </script>
+</body>
+</html>
